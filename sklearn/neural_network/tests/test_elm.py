@@ -16,7 +16,7 @@ from sklearn.metrics import roc_auc_score
 from sklearn.model_selection import train_test_split
 from sklearn.neural_network import ExtremeLearningClassifier, ExtremeLearningRegressor
 from sklearn.neural_network._base import ACTIVATIONS, WEIGHTS
-from sklearn.preprocessing import MinMaxScaler, OneHotEncoder, StandardScaler
+from sklearn.preprocessing import MinMaxScaler, LabelBinarizer, StandardScaler
 from sklearn.utils._array_api import (
     _atol_for_type,
     move_to,
@@ -125,8 +125,8 @@ def test_multilayer_math(weight_init, hidden_layer_size):
 
     model.fit(X, y)
 
-    enc = OneHotEncoder(sparse_output=False, handle_unknown="ignore")
-    Y = enc.fit_transform(y.reshape(-1, 1))
+    enc = LabelBinarizer(sparse_output=False, neg_label=-1)
+    Y = enc.fit_transform(y)
 
     # collapsing weights and biases for representation as linear operation
     weights = [w.T for w in model.W_]
