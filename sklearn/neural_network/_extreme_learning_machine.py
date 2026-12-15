@@ -482,7 +482,7 @@ class ExtremeLearningClassifier(ClassifierMixin, ExtremeLearningBase):
         y = column_or_1d(y, warn=True)
         check_classification_targets(y)
 
-        self._label_binarizer = LabelBinarizer(sparse_output=False)
+        self._label_binarizer = LabelBinarizer(sparse_output=False, neg_label=-1)
         y = self._label_binarizer.fit_transform(y)
         y = move_to(y, xp=xp, device=device_)
         y = xp.astype(y, X.dtype, copy=False)
@@ -492,7 +492,7 @@ class ExtremeLearningClassifier(ClassifierMixin, ExtremeLearningBase):
 
         # Preserve two output columns for binary classification.
         if self.classes_.shape[0] == 2:
-            y = xp.concat((1 - y, y), axis=1)
+            y = xp.concat((-y, y), axis=1)
 
         super().fit(X, y)
         return self
@@ -577,7 +577,8 @@ class ExtremeLearningClassifier(ClassifierMixin, ExtremeLearningBase):
         check_classification_targets(y)
 
         if first_call:
-            self._label_binarizer = LabelBinarizer(sparse_output=False).fit(classes)
+            self._label_binarizer = LabelBinarizer(sparse_output=False,
+                                                   neg_label=-1).fit(classes)
             self.classes_ = self._label_binarizer.classes_
             if self.classes_.shape[0] < 2:
                 raise ValueError("classes must contain more than 1 class")
@@ -600,7 +601,7 @@ class ExtremeLearningClassifier(ClassifierMixin, ExtremeLearningBase):
 
         # Preserve two output columns for binary classification.
         if self.classes_.shape[0] == 2:
-            y = xp.concat((1 - y, y), axis=1)
+            y = xp.concat((-y, y), axis=1)
         super().partial_fit(X, y)
         return self
 
@@ -667,6 +668,7 @@ class ExtremeLearningClassifier(ClassifierMixin, ExtremeLearningBase):
     def _predict_proba(self, X):
         xp, _ = get_namespace(X)
         out = super()._predict(X)
+        out = out / (self._label_binarizer.pos_label - self._label_binarizer.neg_label)
         shifted = out - xp.max(out, axis=1, keepdims=True)
         exp_out = xp.exp(shifted)
         return exp_out / xp.sum(exp_out, axis=1, keepdims=True)
