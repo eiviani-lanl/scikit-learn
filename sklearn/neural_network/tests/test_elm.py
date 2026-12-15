@@ -189,22 +189,6 @@ def test_lls_regression(activation, direct_links):
     elm.fit(X, y)
     assert elm.score(X, y) > 0.73
 
-
-def test_partial_fit_rejects_ridge_cv_alphas():
-    X, y = make_regression(n_samples=20, n_features=5, random_state=0)
-
-    elm = ExtremeLearningRegressor(
-        hidden_layer_sizes=(10,),
-        random_state=0,
-        ridge_cv_alphas=(0.1, 1.0, 10.0),
-    )
-
-    with pytest.raises(ValueError, match=r"partial_fit.*ridge_cv_alphas"):
-        elm.partial_fit(X, y)
-
-    assert not hasattr(elm, "W_")
-
-
 @pytest.mark.parametrize(
     "estimator_cls, generator",
     [
@@ -212,7 +196,7 @@ def test_partial_fit_rejects_ridge_cv_alphas():
         (ExtremeLearningRegressor, make_regression),
     ],
 )
-def test_fit_rejects_ridge_alpha_and_ridge_cv_alphas(estimator_cls, generator):
+def test_rejecting_ridge_cv_alphas(estimator_cls, generator):
     X, y = generator(n_samples=20, n_features=5, random_state=0)
 
     elm = estimator_cls(
@@ -224,6 +208,14 @@ def test_fit_rejects_ridge_alpha_and_ridge_cv_alphas(estimator_cls, generator):
 
     with pytest.raises(ValueError, match=r"ridge_alpha.*ridge_cv_alphas"):
         elm.fit(X, y)
+    # RidgeCV compatibility is not implemented for `partial_fit`
+    elm2 = clone(elm)
+    elm2.ridge_alpha = None
+    with pytest.raises(ValueError, match=r"partial_fit.*ridge_cv_alphas"):
+        if isinstance(elm2, ExtremeLearningClassifier):
+            elm2.partial_fit(X, y, classes=[0,1])
+        else:
+            elm2.partial_fit(X, y)
 
     assert not hasattr(elm, "W_")
 
@@ -236,7 +228,7 @@ def test_ridgecv_single_alpha():
     elm = ExtremeLearningRegressor(
         hidden_layer_sizes=(10,),
         random_state=0,
-        ridge_cv_alphas=(1.0,),
+        ridge_cv_alphas=[1.0,],
     )
     elm.fit(X, y)
 

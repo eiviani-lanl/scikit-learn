@@ -175,7 +175,7 @@ class ExtremeLearningBase(BaseEstimator, ABC):
         # MoorePenrose Pseudo-Inverse, otherwise use ridge regularized form.
         if self.ridge_cv_alphas is not None:
             ridge = RidgeCV(
-                alphas=list(self.ridge_cv_alphas),
+                alphas=self.ridge_cv_alphas,
                 fit_intercept=False,
                 gcv_mode="svd",
             )
@@ -269,7 +269,6 @@ class ExtremeLearningBase(BaseEstimator, ABC):
 
         if self.ridge_alpha is None:
             self.coef_ = xp.linalg.pinv(self.A, rtol=self.rtol) @ self.B
-            self.alpha_ = None
         else:
             # xp.linalg.solve(self.A + reg_mat, self.B)
             # is equivalent to
@@ -283,7 +282,7 @@ class ExtremeLearningBase(BaseEstimator, ABC):
             )
 
             self.coef_ = xp.linalg.solve(self.A + ridge_mat, self.B)
-            self.alpha_ = self.ridge_alpha
+        self.alpha_ = self.ridge_alpha
 
         self.coef_ = xp.astype(self.coef_, X.dtype)
         if self.coef_.ndim == 2 and self.coef_.shape[1] == 1:
@@ -407,7 +406,7 @@ class ExtremeLearningClassifier(ClassifierMixin, ExtremeLearningBase):
         conditioning during Ridge regression. When set to zero or `None`,
         model uses direct solve using Moore-Penrose Pseudo-Inverse.
 
-    ridge_cv_alphas : array-like, default=None
+    ridge_cv_alphas : array-like of shape (n_alphas,), default=None
         Candidate ridge penalties to select from via generalized
         cross-validation (:class:`~sklearn.linear_model.RidgeCV`), in place of
         the single fixed penalty given by `ridge_alpha`. Cannot be set at the
@@ -841,7 +840,7 @@ class ExtremeLearningRegressor(RegressorMixin, MultiOutputMixin, ExtremeLearning
         conditioning during Ridge regression. When set to zero or `None`,
         model uses direct solve using Moore-Penrose Pseudo-Inverse.
 
-    ridge_cv_alphas : array-like, default=None
+    ridge_cv_alphas : array-like of shape (n_alphas,), default=None
         Candidate ridge penalties to select from via generalized
         cross-validation (:class:`~sklearn.linear_model.RidgeCV`), in place of
         the single fixed penalty given by `ridge_alpha`. Cannot be set at the
