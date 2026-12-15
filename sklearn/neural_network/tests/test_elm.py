@@ -16,7 +16,7 @@ from sklearn.metrics import roc_auc_score
 from sklearn.model_selection import train_test_split
 from sklearn.neural_network import ExtremeLearningClassifier, ExtremeLearningRegressor
 from sklearn.neural_network._base import ACTIVATIONS, WEIGHTS
-from sklearn.preprocessing import MinMaxScaler, LabelBinarizer, StandardScaler
+from sklearn.preprocessing import LabelBinarizer, MinMaxScaler, StandardScaler
 from sklearn.utils._array_api import (
     _atol_for_type,
     move_to,
@@ -173,6 +173,26 @@ def test_lls_classification(n_class, activation, direct_links):
     y_predict = elm.predict(X_test)
     assert elm.score(X_train, y_train) > 0.93
     assert (y_predict.shape[0], y_predict.dtype.kind) == expected_shape_dtype
+
+
+def test_decision_function_binary():
+    X, y = make_classification(n_classes=2, random_state=0,)
+    elm = ExtremeLearningClassifier(hidden_layer_sizes=(10,), random_state=0)
+    elm.fit(X, y)
+    scores = elm.decision_function(X)
+    assert scores.shape == (X.shape[0],)
+    sign_pred = np.where(scores > 0, elm.classes_[1], elm.classes_[0])
+    np.testing.assert_array_equal(sign_pred, elm.predict(X))
+
+
+def test_decision_function_multiclass():
+    X, y = make_classification(n_classes=3, random_state=0, n_clusters_per_class=1)
+    elm = ExtremeLearningClassifier(hidden_layer_sizes=(10,), random_state=0)
+    elm.fit(X, y)
+    scores = elm.decision_function(X)
+    assert scores.shape == (X.shape[0], 3)
+    argmax_pred = elm.classes_[np.argmax(scores, axis=1)]
+    np.testing.assert_array_equal(argmax_pred, elm.predict(X))
 
 
 @pytest.mark.parametrize("activation", ACTIVATION_NAMES)

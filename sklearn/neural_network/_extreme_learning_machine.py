@@ -673,6 +673,42 @@ class ExtremeLearningClassifier(ClassifierMixin, ExtremeLearningBase):
         exp_out = xp.exp(shifted)
         return exp_out / xp.sum(exp_out, axis=1, keepdims=True)
 
+    def decision_function(self, X):
+        """Compute raw decision scores.
+
+        For binary classification, the sign of the score gives the
+        predicted class: positive values predict `classes_[1]`, and
+        non-positive values predict `classes_[0]`. This relies on the
+        `LabelBinarizer`'s `neg_label=-1`/`pos_label=1` encoding, which
+        places the decision boundary at zero. For more than two classes,
+        returns the raw one-vs-rest score for each class.
+
+        Parameters
+        ----------
+        X : {array-like, sparse matrix} of shape (n_samples, n_features)
+            The input data.
+
+        Returns
+        -------
+        scores : ndarray of shape (n_samples,) or (n_samples, n_classes)
+            Raw decision scores. 1D for binary classification, 2D
+            otherwise.
+        """
+        check_is_fitted(self)
+        check_same_namespace(X, self, attribute="coef_", method="decision_function")
+        xp, _ = get_namespace(X)
+
+        X = validate_data(
+            self,
+            X,
+            reset=False,
+            dtype=[xp.float64, xp.float32],
+        )
+        scores = super()._predict(X)
+        if self.classes_.shape[0] == 2:
+            return scores[:, 1]
+        return scores
+
     def __sklearn_tags__(self):
         tags = super().__sklearn_tags__()
         tags.array_api_support = True
