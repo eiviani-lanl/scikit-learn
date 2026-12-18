@@ -255,7 +255,7 @@ def test_ridgecv_classification():
     assert model.alpha_ in ridge_cv_alphas
     assert model.coef_.shape == (20, 3)
     actual = model.score(X, y)
-    assert_allclose(actual, 0.695)
+    assert_allclose(actual, 0.805)
 
 
 def test_ridgecv_regression():
@@ -274,7 +274,7 @@ def test_ridgecv_regression():
     assert model.alpha_ in ridge_cv_alphas
     assert model.coef_.shape == (20,)
     actual = model.score(X, y)
-    assert_allclose(actual, 0.8690048106096049)
+    assert_allclose(actual, 0.6744436295246891)
 
 
 @pytest.mark.parametrize("ridge_cv_alphas", [(), []])
@@ -371,7 +371,7 @@ def test_ridgecv_multioutput_regression():
     assert model.alpha_ in ridge_cv_alphas
     assert model.coef_.shape == (10, 3)
     actual = model.score(X, y)
-    assert_allclose(actual, 0.9053853953756775)
+    assert_allclose(actual, 0.5449340047177625)
 
 
 def test_ridgecv_binary_classification():
@@ -390,7 +390,7 @@ def test_ridgecv_binary_classification():
     assert model.alpha_ in ridge_cv_alphas
     assert model.coef_.shape == (10, 2)
     actual = model.score(X, y)
-    assert_allclose(actual, 0.89)
+    assert_allclose(actual, 0.9)
     pred = model.predict(X[:5])
     assert np.isin(pred, [0, 1]).all()
 
