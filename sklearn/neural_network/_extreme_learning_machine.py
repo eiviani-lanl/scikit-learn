@@ -79,8 +79,8 @@ class ExtremeLearningBase(BaseEstimator, ABC):
     def __init__(
         self,
         hidden_layer_sizes=(100,),
-        activation="identity",
-        weight_init="uniform",
+        activation="relu",
+        weight_init="lecun_normal",
         direct_links=False,
         random_state=None,
         ridge_alpha=None,
@@ -500,8 +500,8 @@ class ExtremeLearningClassifier(ClassifierMixin, ExtremeLearningBase):
     def __init__(
         self,
         hidden_layer_sizes=(100,),
-        activation="identity",
-        weight_init="uniform",
+        activation="relu",
+        weight_init="lecun_normal",
         direct_links=False,
         random_state=None,
         ridge_alpha=None,
@@ -931,8 +931,8 @@ class ExtremeLearningRegressor(RegressorMixin, MultiOutputMixin, ExtremeLearning
     def __init__(
         self,
         hidden_layer_sizes=(100,),
-        activation="identity",
-        weight_init="uniform",
+        activation="relu",
+        weight_init="lecun_normal",
         direct_links=False,
         random_state=None,
         ridge_alpha=None,
